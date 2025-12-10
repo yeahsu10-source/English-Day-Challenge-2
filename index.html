@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 English Day Video Quiz Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. Aesthetic Variables --- */
+        :root {
+            /* Primary Brand Colors */
+            --brand-color: #4CAF50;        /* Green for success/primary action */
+            --brand-secondary: #007bff;    /* Blue for highlights/accent */
+            
+            /* Feedback Colors */
+            --correct-color: #4CAF50;      /* Green */
+            --wrong-color: #dc3545;        /* Red */
+            
+            /* Structure */
+            --bg-start: #e0f7fa;           /* Light Cyan for Gradient Start */
+            --bg-end: #fce4ec;             /* Light Pink for Gradient End */
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;         /* Dark text for contrast */
+            --shadow-deep: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        /* --- 2. Global & Layout with Gradient Background --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 900px;
+            padding: 2.5rem 3rem; /* Increased padding */
+            border-radius: 20px;
+            box-shadow: var(--shadow-deep); /* Deeper shadow for "floating" effect */
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth transition */
+        }
+
+        h1 {
+            color: var(--brand-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+            font-size: 2.5rem;
+            border-bottom: 5px solid var(--brand-color);
+            display: inline-block;
+            padding-bottom: 10px;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* --- 3. Video & Progress --- */
+        .progress {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #6c757d;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ced4da;
+        }
+
+        #video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; 
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+            background: #000;
+            border: 5px solid var(--brand-color); /* Added border to video */
+        }
+
+        #video-embed {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        #question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--text-color);
+            padding: 10px 0;
+        }
+
+        /* --- 4. Buttons & Options --- */
+        .btn {
+            /* Applied subtle gradient to main button */
+            background: linear-gradient(90deg, var(--brand-color) 0%, #388e3c 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            margin: 15px 10px;
+            box-shadow: 0 6px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa; /* Lighter background for options */
+            border: 2px solid #e9ecef;
+            color: var(--text-color);
+            padding: 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: left;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--brand-secondary);
+            color: white;
+            border-color: var(--brand-secondary);
+            transform: translateX(5px);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            color: white;
+            border-color: var(--correct-color);
+            font-weight: 700;
+            animation: flash-green 0.8s ease-out;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color);
+            color: white;
+            border-color: var(--wrong-color);
+        }
+        
+        .option-btn:disabled {
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        .feedback-area {
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin: 15px 0 25px 0;
+            min-height: 1.5em;
+        }
+        
+        @keyframes flash-green {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(76, 175, 80, 0); }
+            100% { box-shadow: none; }
+        }
+
+        /* --- 5. Results Screen --- */
+        .score-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: var(--brand-secondary);
+            margin: 30px 0;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        #final-message {
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 25px;
+        }
+        
+        #try-again-btn {
+            background: linear-gradient(90deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 6px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        #try-again-btn:hover {
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.6);
+        }
+
+        /* Utility */
+        .screen { display: none; }
+        .screen.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="start-screen" class="screen active">
+            <h1>🎬 English Day Video Quiz Challenge</h1>
+            <p style="font-size: 1.1rem; color: #555;">Welcome! Test your knowledge of English grammar, vocabulary, and idioms based on the video clips.</p>
+            <p style="font-size: 1.2rem;">There are **15 challenging questions** in total. Good luck!</p>
+            <br>
+            <button class="btn" onclick="startQuiz()">Start Challenge &raquo;</button>
+        </div>
+
+        <div id="quiz-screen" class="screen">
+            <div class="progress">Question <span id="current-q-num">1</span> of 15</div>
+            
+            <div id="video-container">
+                <iframe 
+                    id="video-embed" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <h2 id="question-text">Question goes here...</h2>
+            
+            <div id="options-container" class="options-grid">
+                </div>
+
+            <div id="feedback" class="feedback-area"></div>
+
+            <button id="next-btn" class="btn" style="display: none;" onclick="nextQuestion()">Next Question &raquo;</button>
+        </div>
+
+        <div id="result-screen" class="screen">
+            <h1 style="border: none;">Quiz Completed! 🎉</h1>
+            <p style="font-size: 1.3rem;">Your final score is:</p>
+            <div class="score-display">
+                <span id="final-score">0</span> / 15
+            </div>
+            <p id="final-message"></p>
+            <button id="try-again-btn" class="btn" onclick="location.reload()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA CONFIGURATION (The data is the same as the last version, containing all 15 questions and videos) ---
+        const quizData = [
+            // Q1: https://youtu.be/dxhcTcwe3aE
+            {
+                id: 1,
+                videoID: "dxhcTcwe3aE",
+                question: "It ________ matter how much we're played with. What matters is that we're here for Andy when he ________ us.",
+                options: [
+                    { text: "A. don't, needs", correct: false },
+                    { text: "B. doesn't, need", correct: false },
+                    { text: "C. doesn't, needs", correct: true }
+                ]
+            },
+            // Q2: https://youtu.be/le0cd37gNKg
+            {
+                id: 2,
+                videoID: "le0cd37gNKg",
+                question: "Woody, what are you ________ under the bed? - Too ________ cake and ice cream, I suppose. It's just a mistake!",
+                options: [
+                    { text: "A. do, much", correct: false },
+                    { text: "B. doing, much", correct: true },
+                    { text: "C. doing, many", correct: false }
+                ]
+            },
+            // Q3: https://youtu.be/7Rq4JBLOJSs
+            {
+                id: 3,
+                videoID: "7Rq4JBLOJSs",
+                question: "Have you ________ in here patching the cracks? - I'm Hernando and I'm scared ________ nothing!",
+                options: [
+                    { text: "A. being, about", correct: false },
+                    { text: "B. been, with", correct: false },
+                    { text: "C. been, of", correct: true }
+                ]
+            },
+            // Q4: https://youtu.be/om_DiU10BWs
+            {
+                id: 4,
+                videoID: "om_DiU10BWs",
+                question: "________ have you been back here?",
+                options: [
+                    { text: "A. How long", correct: true },
+                    { text: "B. What much time", correct: false },
+                    { text: "C. Have how much", correct: false }
+                ]
+            },
+            // Q5: https://youtu.be/E2_V3L5RrSQ
+            {
+                id: 5,
+                videoID: "E2_V3L5RrSQ",
+                question: "If the jungle ________ him, then... -- Kala, I cannot let you put our family ________ danger.",
+                options: [
+                    { text: "A. want, to", correct: false },
+                    { text: "B. wants, on", correct: false },
+                    { text: "C. wants, in", correct: true }
+                ]
+            },
+            // Q6: https://youtu.be/OU9UzaCfB7Q
+            {
+                id: 6,
+                videoID: "OU9UzaCfB7Q",
+                question: "- If you________ simply done nothing... - ...everything ________ now be proceeding in an orderly fashion.",
+                options: [
+                    { text: "A. have, will", correct: false },
+                    { text: "B. had, would", correct: true },
+                    { text: "C. have, can", correct: false }
+                ]
+            },
+            // Q7: https://youtu.be/F3UsRQYticQ
+            {
+                id: 7,
+                videoID: "F3UsRQYticQ",
+                question: "You took away my future. I'm simply ________ the favor. - And in time, who knows, he________ make a good sidekick.",
+                options: [
+                    { text: "A. returning, might", correct: true },
+                    { text: "B. return, may", correct: false },
+                    { text: "C. returned, will", correct: false }
+                ]
+            },
+            // Q8: https://youtu.be/20AkGaLX680
+            {
+                id: 8,
+                videoID: "20AkGaLX680",
+                question: "Q8: To contemplate means to...",
+                options: [
+                    { text: "A. think about something deeply", correct: true },
+                    { text: "B. act without thinking", correct: false },
+                    { text: "C. argue loudly", correct: false }
+                ]
+            },
+            // Q9: https://youtu.be/DhPccAxc3Vo
+            {
+                id: 9,
+                videoID: "DhPccAxc3Vo",
+                question: "Q9: If you are picky about something, you are...",
+                options: [
+                    { text: "A. Careful", correct: false },
+                    { text: "B. Selective", correct: true },
+                    { text: "C. Thoughtful", correct: false }
+                ]
+            },
+            // Q10: https://youtu.be/1k2PoA1zIIw
+            {
+                id: 10,
+                videoID: "1k2PoA1zIIw",
+                question: "Q10: If something \"is not for the faint of heart\", it is not...",
+                options: [
+                    { text: "A. Challenging", correct: false },
+                    { text: "B. Easy", correct: true },
+                    { text: "C. Special", correct: false }
+                ]
+            },
+            // Q11: https://youtu.be/yHbt8QuIcHk
+            {
+                id: 11,
+                videoID: "yHbt8QuIcHk",
+                question: "Q11: If something is \"hanging by a thread\"...",
+                options: [
+                    { text: "A. It could start at any moment", correct: false },
+                    { text: "B. It could collapse at any moment", correct: true },
+                    { text: "C. It could get better at any moment", correct: false }
+                ]
+            },
+            // Q12: https://youtu.be/43K-ArFFHGA
+            {
+                id: 12,
+                videoID: "43K-ArFFHGA",
+                question: "Q12: The expression \"to hit the road\" means...",
+                options: [
+                    { text: "A. To rob", correct: false },
+                    { text: "B. To leave", correct: true },
+                    { text: "C. To cook", correct: false }
+                ]
+            },
+            // Q13: https://youtu.be/ePBgYVcMkzE
+            {
+                id: 13,
+                videoID: "ePBgYVcMkzE",
+                question: "Q13: The phrase \"I will never pull this off!\" could be rephrased as...",
+                options: [
+                    { text: "A. I will never work in a gourmet restaurant!", correct: false },
+                    { text: "B. I will never cook again!", correct: false },
+                    { text: "C. I will never make this work!", correct: true }
+                ]
+            },
+            // Q14: https://youtu.be/LhzVa2NXJXk
+            {
+                id: 14,
+                videoID: "LhzVa2NXJXk",
+                question: "Q14: The phrase \"to do a little digging\" means...",
+                options: [
+                    { text: "A. To investigate", correct: true },
+                    { text: "B. To test", correct: false },
+                    { text: "C. To locate", correct: false }
+                ]
+            },
+            // Q15: https://youtu.be/wzB7SjKvaTg
+            {
+                id: 15,
+                videoID: "wzB7SjKvaTg",
+                question: "Q15: A \"shortage\" of something is...",
+                options: [
+                    { text: "A. A small quantity", correct: true },
+                    { text: "B. A large quantity", correct: false }
+                ]
+            }
+        ];
+
+        // --- APP STATE & DOM ELEMENTS (Same Logic as previous version) ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const videoEmbed = document.getElementById('video-embed');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const currentQNum = document.getElementById('current-q-num');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalMessageEl = document.getElementById('final-message');
+
+        function startQuiz() {
+            startScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            isAnswered = false;
+            const currentData = quizData[currentQuestionIndex];
+            
+            // 1. Update UI elements
+            currentQNum.textContent = currentQuestionIndex + 1;
+            questionText.textContent = currentData.question;
+            feedbackEl.textContent = "";
+            feedbackEl.style.color = "";
+            nextBtn.style.display = "none";
+
+            // 2. Setup Video
+            const embedURL = `https://www.youtube.com/embed/${currentData.videoID}?rel=0&autoplay=0`;
+            videoEmbed.src = embedURL;
+
+            // 3. Setup Options
+            optionsContainer.innerHTML = "";
+            currentData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, selectedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const currentData = quizData[currentQuestionIndex];
+            const isCorrect = currentData.options[selectedIndex].correct;
+            const allBtns = optionsContainer.children;
+
+            // Disable all buttons
+            for (let i = 0; i < allBtns.length; i++) {
+                allBtns[i].disabled = true;
+            }
+
+            if (isCorrect) {
+                score++;
+                selectedBtn.classList.add('correct');
+                feedbackEl.innerHTML = `✅ **Correct!**`;
+                feedbackEl.style.color = "var(--correct-color)";
+            } else {
+                selectedBtn.classList.add('wrong');
+                feedbackEl.innerHTML = `❌ **Incorrect.** The correct answer is highlighted in green.`;
+                feedbackEl.style.color = "var(--wrong-color)";
+                
+                // Highlight the correct answer automatically
+                for (let i = 0; i < allBtns.length; i++) {
+                    if (currentData.options[i].correct) {
+                        allBtns[i].classList.add('correct');
+                    }
+                }
+            }
+
+            nextBtn.style.display = "inline-block";
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+            document.querySelector('.container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showResults() {
+            quizScreen.classList.remove('active');
+            resultScreen.classList.add('active');
+            
+            const totalQuestions = quizData.length;
+            finalScoreEl.textContent = score;
+
+            if (score === totalQuestions) {
+                finalMessageEl.textContent = "Perfect Score! Amazing work on the English challenge! 🌟";
+            } else if (score >= totalQuestions * 0.75) {
+                finalMessageEl.textContent = "Excellent! You have a great grasp of English grammar and idioms.";
+            } else if (score >= totalQuestions * 0.5) {
+                finalMessageEl.textContent = "Good job! Keep practicing to master those trickier points.";
+            } else {
+                finalMessageEl.textContent = "Good effort! Reviewing the concepts will help you improve next time.";
+            }
+        }
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            startScreen.classList.add('active');
+        });
+    </script>
+</body>
+</html>
